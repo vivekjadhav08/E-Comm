@@ -31,22 +31,40 @@ const Navbar = () => {
   const location = useLocation();
   const isAdminPage = location.pathname.startsWith("/admin");
 
-  // Define handleLogout function early
+  // ✅ useEffect MUST be here — before any early returns
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target)) {
+        setProfileDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   const handleLogout = () => {
     logout();
     setProfileDropdownOpen(false);
   };
 
-  // If user is admin and not on admin page, don't show navbar
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      window.location.href = `/products?search=${encodeURIComponent(searchQuery)}`;
+    }
+  };
+
+  // Early returns AFTER all hooks
   if (isAdmin() && !isAdminPage) {
     return null;
   }
 
-  // If user is admin and on admin page, show minimal admin navbar
   if (isAdmin() && isAdminPage) {
     return (
       <nav className="bg-white dark:bg-dark-800 shadow-md transition-colors duration-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <NavLink to="/admin" className="flex items-center space-x-2">
@@ -87,7 +105,6 @@ const Navbar = () => {
                   <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${profileDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
 
-                {/* Dropdown Menu */}
                 {profileDropdownOpen && (
                   <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-dark-800 rounded-lg shadow-lg border border-gray-200 dark:border-dark-700 py-1 z-50">
                     <NavLink
@@ -115,28 +132,7 @@ const Navbar = () => {
     );
   }
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target)) {
-        setProfileDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      window.location.href = `/products?search=${encodeURIComponent(searchQuery)}`;
-    }
-  };
-
-  // navLinks for mobile menu - organized properly
+  // navLinks for mobile menu
   const navLinks = [
     {
       to: "/products",
@@ -157,7 +153,7 @@ const Navbar = () => {
 
   return (
     <nav className="bg-white dark:bg-dark-800 shadow-md transition-colors duration-200 sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <NavLink to="/" className="flex items-center space-x-2">
@@ -234,7 +230,6 @@ const Navbar = () => {
               )}
             </NavLink>
 
-            {/* My Orders - Desktop */}
             {isAuthenticated && (
               <NavLink
                 to="/orders"
@@ -250,7 +245,6 @@ const Navbar = () => {
 
             {isAuthenticated ? (
               <div className="flex items-center space-x-4">
-                {/* Profile Dropdown */}
                 <div className="relative" ref={profileDropdownRef}>
                   <button
                     onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
@@ -265,7 +259,6 @@ const Navbar = () => {
                     <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${profileDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
 
-                  {/* Dropdown Menu */}
                   {profileDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-dark-800 rounded-lg shadow-lg border border-gray-200 dark:border-dark-700 py-1 z-50">
                       <NavLink
@@ -385,7 +378,6 @@ const Navbar = () => {
                 )
               )}
 
-              {/* Profile and Logout for Mobile */}
               {isAuthenticated && (
                 <>
                   <NavLink

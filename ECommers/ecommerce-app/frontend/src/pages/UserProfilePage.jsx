@@ -82,11 +82,17 @@ const UserProfilePage = () => {
     try {
       // Only send the fields that should be updated (exclude email since it's read-only)
       const updateData = {
-        firstName: data.firstName,
-        lastName: data.lastName,
-        phoneNumber: data.phoneNumber,
-        address: data.address
-      };
+          id: user.id,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: user.email,
+          phoneNumber: data.phoneNumber || '',
+          address: data.address || '',
+          role: user.role,
+          isActive: user.isActive,
+          createdAt: user.createdAt,
+          lastLoginAt: user.lastLoginAt || null
+        };
       
       const result = await userService.update(user.id, updateData);
       
