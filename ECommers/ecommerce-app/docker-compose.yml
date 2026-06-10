@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - ecommerce-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=ECommerceDB;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=true;
+      - JWT__Secret=your-super-secret-key-with-at-least-32-characters
+      - JWT__Issuer=your-ecommerce-app
+      - JWT__Audience=your-ecommerce-app
+    depends_on:
+      - sqlserver
+    networks:
+      - ecommerce-network
+    volumes:
+      - ./backend/appsettings.json:/app/appsettings.json:ro
+
+  # Frontend React App
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - ecommerce-network
+    environment:
+      - REACT_APP_API_URL=http://localhost:5000
+
+volumes:
+  sqlserver_data:
+
+networks:
+  ecommerce-network:
+    driver: bridge 

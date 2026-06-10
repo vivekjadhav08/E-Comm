@@ -1,0 +1,9 @@
+ECommers/ecommerce-app/backend/.vs/
+ECommers/ecommerce-app/backend/bin/
+ECommers/ecommerce-app/backend/obj/
+ECommers/ecommerce-app/frontend/node_modules/
+ECommers/node_modules/
+EmployeeProjectSolution/AuthService/obj/
+EmployeeProjectSolution/EmployeeService/bin/
+EmployeeProjectSolution/EmployeeService/obj/
+ECommers/ecommerce-app/tests/
